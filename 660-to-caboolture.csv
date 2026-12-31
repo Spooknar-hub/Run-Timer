@@ -1,0 +1,38 @@
+stop,timing_point,weekday,early,holiday
+Humpybong Esplanade,yes,0,0,0
+Mall Way,no,1,1,1
+Bluewater Square,no,2,2,2
+Sutton St,no,3,3,3
+Museum,no,4,4,4
+Redcliffe Hospital (1st stop),no,5,5,5
+Redcliffe Hospital (2nd stop),no,6,6,6
+Ashmole Rd,no,7,7,7
+Lindel St,no,9,9,9
+"Peninsula Fair, stop C",yes,10,10,10
+"Kippa-Ring station, stop A",yes,15,15,15
+Hercules Rd Primary School,no,18,18,18
+Regency St,no,18,18,18
+Chelsea St,no,19,19,19
+Bremner Rd,no,21,21,21
+Mewes Rd,no,22,22,22
+Gynther Rd,yes,23,23,23
+Morris Rd,no,27,27,26
+Higgs St,no,29,29,28
+Webster Rd,no,31,31,29
+Phillip Pde,no,33,33,31
+Deception Bay bus station,yes,35,35,33
+Bailey Rd,no,37,37,35
+Tallagon Ct,no,39,39,37
+Krause St,no,40,40,38
+Wayper Way,no,43,43,41
+Eastern Service Rd at Creek Rd,yes,46,46,44
+Station Rd at North Shore Dr,no,53,56,49
+Burpengary Plaza,yes,54,58,50
+Burpengary Pine Village,no,57,61,53
+Paradise Rd,no,63,67,59
+Lindsay Rd,no,67,71,63
+Supacentre,no,68,72,65
+Oakey Flat Rd,no,70,74,66
+"Morayfield Shops, platform 2",yes,73,77,70
+Domnick St,no,76,80,75
+"Caboolture station, stop B",yes,83,87,85

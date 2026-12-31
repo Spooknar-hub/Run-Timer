@@ -1,0 +1,39 @@
+stop,timing_point,weekday,early,holiday
+"Caboolture station, stop B",yes,0,0,0
+John St,no,7,6,6
+"Morayfield Shops, platform 2",yes,12,10,10
+Oakey Flat Rd,no,14,12,13
+Supacentre,no,16,14,14
+Lindsay Rd,no,17,15,15
+Paradise Rd,no,20,18,19
+Burpengary Pine Village,no,25,23,25
+Station Rd at North Shore Dr,no,27,25,27
+Burpengary Plaza,yes,28,26,28
+Eastern Service Rd at Creek Rd,yes,35,33,35
+Deception Bay Rd at Eastern Service Rd,no,38,36,37
+Zammit St,no,41,39,40
+Krause St,no,42,40,41
+Tallagon Ct,no,44,42,42
+Bailey Rd,no,46,44,44
+Deception Bay bus station,yes,48,46,45
+Phillip Pde,no,51,49,48
+Webster Rd,no,52,50,50
+Higgs St,no,54,52,52
+Morris Rd,no,55,53,54
+Gynther Rd,yes,58,56,58
+Mewes Rd,no,59,57,59
+Wattle Rd,no,61,59,60
+Nathan Rd,no,63,61,62
+Mandin St,no,64,62,63
+"Kippa-Ring station, stop A",yes,67,65,65
+"Peninsula Fair, stop B",yes,70,68,70
+Lindel St,no,71,69,71
+Ashmole Rd,no,73,71,73
+Near Recreation St,no,74,72,74
+Redcliffe Hospital,no,75,73,75
+Museum,no,76,74,76
+Sutton St,no,78,76,77
+Settlement Cove Lagoon,no,78,76,
+Charlish Park,no,79,77,
+Redcliffe Jetty,yes,80,78,
+Humpybong Esplanade,yes,,,80

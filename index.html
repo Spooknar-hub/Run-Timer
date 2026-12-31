@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Next Stop</title>
+<style>
+:root{--bg:#111;--fg:#f4f4f4;--card:#252525;color-scheme:dark;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;padding:12px;min-height:100vh;background:var(--bg);color:var(--fg);font:18px system-ui,sans-serif;text-align:center}
+body.wait{--bg:#ffe766;--fg:#111;--card:#fff6bd;color-scheme:light}body.crit{--bg:#b3261e;--fg:#fff;--card:#7f1a15}body.go{--bg:#167a35;--fg:#fff;--card:#0f5525}
+main{max-width:480px;margin:auto}input,select,button{font:inherit;color:var(--fg);background:var(--card);border:0;border-radius:12px;padding:10px}
+select,.wide{width:100%;margin-bottom:8px}.card{background:var(--card);border-radius:16px;padding:16px;margin:12px 0}
+#name{font-size:28px;font-weight:700;min-height:3.6em;display:flex;align-items:center;justify-content:center}
+#time{font-size:64px;font-weight:800}#diff{font-size:30px;font-weight:700;margin:8px}
+.btns{display:grid;grid-template-columns:1fr 2fr;gap:10px}.btns button{padding:30px 8px;font-size:24px;font-weight:700}
+</style></head><body><main>
+<select id="route" aria-label="Route"></select><select id="trip" aria-label="Run type"></select>
+<label>Depart <input id="dep" type="time"></label> <span id="now"></span>
+<div class="card"><div id="count"></div><div id="name">Loading…</div><div id="time"></div></div>
+<div id="diff"></div><div id="after"></div>
+<p class="btns"><button id="prev">Back</button><button id="next">Next</button></p>
+<button class="wide" id="mode"></button><button class="wide" id="sync">Jump to stop by clock</button>
+</main><script>
+const $=id=>document.getElementById(id);
+let routes=[],types=[],S=[],r=0,t="weekday",i=0,auto=false,shown=0;
+const csv=s=>s.trim().split(/\r?\n/).map(l=>l.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(c=>c.replace(/^"|"$/g,"").replace(/""/g,'"').trim()));
+const load=async f=>{const x=await fetch(f,{cache:"no-cache"});if(!x.ok)throw Error(f);const[h,...rows]=csv(await x.text());return rows.map(c=>Object.fromEntries(h.map((k,j)=>[k,c[j]||""])))};
+const mins=v=>{const[h,m]=v.split(":");return h*60+ +m};
+const hm=v=>String(Math.floor(v/60)%24).padStart(2,"0")+":"+String(v%60).padStart(2,"0");
+const nowSec=()=>{const d=new Date;return d.getHours()*3600+d.getMinutes()*60+d.getSeconds()};
+const start=()=>mins($("dep").value||"00:00");
+const label={weekday:"Normal run",early:"Early run",holiday:"Sunday / public holiday"};
+function save(){try{localStorage.setItem("nextstop",JSON.stringify({r,t,i,auto,d:$("dep").value}))}catch(e){}}
+function draw(){if(!S.length)return;const s=S[i],due=start()+s.m,now=nowSec();
+let d=due*60-now;d=((d+43200)%86400+86400)%86400-43200;
+if(auto&&d<=-15&&i<S.length-1&&Date.now()-shown>=5000)return go(i+1);
+document.body.className=d<=(s.tp?0:30)?"go":s.tp?"crit":"wait";
+$("count").textContent=`${i?"Next stop":"Start"} ${i+1} of ${S.length}${s.tp?" · TIMING POINT":""}`;
+$("name").textContent=s.n;$("time").textContent=hm(due);$("now").textContent="Now "+hm(Math.floor(now/60));
+const a=Math.abs(d);$("diff").textContent=`${Math.floor(a/60)}:${String(a%60).padStart(2,"0")} ${d>=0?"until due":"past due"}`;
+$("after").textContent=S[i+1]?`Then: ${S[i+1].n} ${hm(start()+S[i+1].m)}`:"End of run";
+$("mode").textContent=auto?"Mode: AUTO (tap for manual)":"Mode: MANUAL (tap for auto)"}
+function go(n){shown=Date.now();i=Math.min(Math.max(n,0),S.length-1);save();draw()}
+function catchUp(){const m=(nowSec()-15)/60-start(),k=S.findIndex(s=>s.m>m);go(k<0?S.length-1:k)}
+const restart=()=>auto?catchUp():go(0);
+async function pickRoute(n){r=n;const R=routes[r],stops=await load(R.file);
+types=Object.keys(stops[0]).slice(2);
+$("trip").innerHTML="";types.forEach(p=>$("trip").add(new Option(label[p]||p,p)));
+R.stops=stops}
+function pickTrip(p){t=types.includes(p)?p:types[0];$("trip").value=t;
+S=routes[r].stops.filter(x=>x[t]!=="").map(x=>({n:x.stop,tp:x.timing_point==="yes",m:+x[t]}))}
+const fail=e=>{S=[];$("name").textContent="Couldn’t load "+e.message;$("time").textContent=""};
+$("route").onchange=async()=>{try{S=[];await pickRoute(+$("route").value);pickTrip(t);restart()}catch(e){fail(e)}};
+$("trip").onchange=()=>{pickTrip($("trip").value);restart()};
+$("dep").onchange=restart;
+$("next").onclick=()=>go(i+1);$("prev").onclick=()=>{auto=false;go(i-1)};
+$("mode").onclick=()=>{auto=!auto;auto?catchUp():go(i)};$("sync").onclick=catchUp;
+let lock;document.addEventListener("click",async()=>{try{if(!lock||lock.released)lock=await navigator.wakeLock.request("screen")}catch(e){}});
+document.addEventListener("visibilitychange",()=>{if(auto&&S.length&&!document.hidden)catchUp()});
+(async()=>{try{routes=await load("routes.csv");
+routes.forEach((x,j)=>$("route").add(new Option(x.route+" "+x.direction,j)));
+let s={};try{s=JSON.parse(localStorage.getItem("nextstop"))||{}}catch(e){}
+await pickRoute(routes[s.r]?s.r:0);$("route").value=r;pickTrip(s.t);$("dep").value=s.d||"08:40";auto=!!s.auto;auto?catchUp():go(s.i||0);
+setInterval(draw,1000)}catch(e){fail(e)}})();
+</script></body></html>
